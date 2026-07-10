@@ -15,17 +15,17 @@ export const CustomMenu = ({ pathname }: CustomMenuProps) => {
   const isActive = (path: string) => pathname === path;
 
   return (
-    <NavigationMenu>
-      <NavigationMenuList className="flex gap-4">
+    <NavigationMenu className="fixed inset-x-0 top-0 z-20 bg-white/90 backdrop-blur-sm shadow-sm max-w-none">
+      <NavigationMenuList className="flex flex-wrap gap-6 px-6 py-3">
         {/* Home */}
         <NavigationMenuItem>
           <NavigationMenuLink
             render={<Link to="/" />}
             className={cn(
-              "rounded-lg px-5 py-2 text-sm font-semibold transition-all duration-200 ease-in-out",
+              "flex items-center px-4 py-3 text-base font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2",
               isActive("/")
-                ? "bg-gradient-to-r from-blue-500 to-blue-700 text-white shadow-md transform scale-105"
-                : "bg-white text-blue-600 border border-blue-600 hover:bg-blue-50 hover:text-blue-800 hover:shadow-sm",
+                ? "bg-indigo-600 text-white"
+                : "text-gray-600 hover:bg-indigo-50 hover:text-indigo-900",
             )}
           >
             Home
@@ -37,10 +37,10 @@ export const CustomMenu = ({ pathname }: CustomMenuProps) => {
           <NavigationMenuLink
             render={<Link to="/search" />}
             className={cn(
-              "rounded-lg px-5 py-2 text-sm font-semibold transition-all duration-200 ease-in-out",
+              "flex items-center px-4 py-3 text-base font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2",
               isActive("/search")
-                ? "bg-gradient-to-r from-blue-500 to-blue-700 text-white shadow-md transform scale-105"
-                : "bg-white text-blue-600 border border-blue-600 hover:bg-blue-50 hover:text-blue-800 hover:shadow-sm",
+                ? "bg-indigo-600 text-white"
+                : "text-gray-600 hover:bg-indigo-50 hover:text-indigo-900",
             )}
           >
             Buscar Superhéroes

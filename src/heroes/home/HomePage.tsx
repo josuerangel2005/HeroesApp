@@ -8,102 +8,119 @@ import { use, useMemo } from "react";
 import { CustomPagination } from "@/components/custom/CustomPagination";
 import { CustomBreadcrumbs } from "@/components/custom/CustomBreadcrumbs";
 import { RoutesContext } from "@/context/RoutesContext";
-import { getHeroesByPageAction } from "../actions/get-heroes-by-page.action";
-import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
+import { useHeroSummary } from "../hooks/useHeroSummary";
+import { usePaginationHero } from "../hooks/usePaginationHero";
+
+const validTabs = ["all", "favorites", "heroes", "villains"];
 
 export const HomePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") ?? "all";
   const page = searchParams.get("page") ?? "1";
   const limit = searchParams.get("limit") ?? "6";
+  const category = searchParams.get("category") ?? "all";
+
+  const handleNameTab = (tab: string): string => {
+    switch (tab) {
+      case "heroes":
+        return "hero";
+      case "villains":
+        return "villain";
+      default:
+        return "all";
+    }
+  };
 
   const handleActiveTab = (tab: string): void =>
     setSearchParams((prev) => {
       prev.set("tab", tab);
+      prev.set("category", handleNameTab(tab));
+      prev.set("page", "1");
       return prev;
     });
 
   const selectedTab = useMemo(() => {
-    const validTabs = ["all", "favorites", "heroes", "villains"];
     return validTabs.includes(activeTab) ? activeTab : "all";
   }, [activeTab]);
 
   const { pathname } = use(RoutesContext);
 
-  const { data: heroesResponse } = useQuery({
-    queryKey: ["heroes"],
-    queryFn: () => getHeroesByPageAction(+page, +limit),
-    staleTime: 1000 * 60 * 5,
+  const { data: heroesResponse } = usePaginationHero({
+    page: +page,
+    limit: +limit,
+    category,
   });
+
+  const { data: summary } = useHeroSummary();
 
   return (
     <>
-      <>
-        {/* Header */}
-        <CustomoJumbotron
-          title="Universo de Superhéroes"
-          description="Descubre, explora y administra super héroes y villanos"
-        ></CustomoJumbotron>
+      {/* Header */}
+      <CustomoJumbotron
+        title="Universo de Superhéroes"
+        description="Descubre, explora y administra super héroes y villanos"
+      ></CustomoJumbotron>
 
-        <CustomBreadcrumbs pathname={pathname} />
+      <CustomBreadcrumbs pathname={pathname} />
 
-        {/* Stats Dashboard */}
-        <HeroStats></HeroStats>
-        {/* Controls */}
-        {/* Tabs */}
-        <Tabs value={selectedTab} className="mb-8">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger
-              className="cursor-pointer"
-              value="all"
-              onClick={() => handleActiveTab("all")}
-            >
-              All Characters (16)
-            </TabsTrigger>
-            <TabsTrigger
-              value="favorites"
-              className="flex items-center gap-2 cursor-pointer"
-              onClick={() => handleActiveTab("favorites")}
-            >
-              <Heart className="h-4 w-4" />
-              Favorites (3)
-            </TabsTrigger>
-            <TabsTrigger
-              value="heroes"
-              className="cursor-pointer"
-              onClick={() => handleActiveTab("heroes")}
-            >
-              Heroes (12)
-            </TabsTrigger>
-            <TabsTrigger
-              className="cursor-pointer"
-              value="villains"
-              onClick={() => handleActiveTab("villains")}
-            >
-              Villains (2)
-            </TabsTrigger>
-          </TabsList>
+      {/* Stats Dashboard */}
+      <HeroStats></HeroStats>
+      {/* Controls */}
+      {/* Tabs */}
+      <Tabs value={selectedTab} className="mb-8">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger
+            className="cursor-pointer"
+            value="all"
+            onClick={() => handleActiveTab("all")}
+          >
+            All Characters ({summary?.totalHeroes})
+          </TabsTrigger>
+          <TabsTrigger
+            value="favorites"
+            className="flex items-center gap-2 cursor-pointer"
+            onClick={() => handleActiveTab("favorites")}
+          >
+            <Heart className="h-4 w-4" />
+            Favorites (3)
+          </TabsTrigger>
+          <TabsTrigger
+            value="heroes"
+            className="cursor-pointer"
+            onClick={() => handleActiveTab("heroes")}
+          >
+            Heroes ({summary?.heroCount})
+          </TabsTrigger>
+          <TabsTrigger
+            className="cursor-pointer"
+            value="villains"
+            onClick={() => handleActiveTab("villains")}
+          >
+            Villains ({summary?.villainCount})
+          </TabsTrigger>
+        </TabsList>
 
-          <TabsContent value={"all"}>
-            <HeroGrid heroes={heroesResponse?.heroes ?? []}></HeroGrid>
-          </TabsContent>
+        <TabsContent value={"all"}>
+          <HeroGrid heroes={heroesResponse?.heroes ?? []}></HeroGrid>
+        </TabsContent>
 
-          <TabsContent value={"favorites"}>
-            <HeroGrid heroes={[]}></HeroGrid>
-          </TabsContent>
+        <TabsContent value={"favorites"}>
+          {/* <HeroGrid heroes={heroesResponse?.heroes ?? []}></HeroGrid> */}
+        </TabsContent>
 
-          <TabsContent value={"heroes"}>
-            <HeroGrid heroes={[]}></HeroGrid>
-          </TabsContent>
+        <TabsContent value={"heroes"}>
+          <HeroGrid heroes={heroesResponse?.heroes ?? []}></HeroGrid>
+        </TabsContent>
 
-          <TabsContent value={"villains"}>
-            <HeroGrid heroes={[]}></HeroGrid>
-          </TabsContent>
-        </Tabs>
-        {/* Pagination */}
-        <CustomPagination totalPages={8}></CustomPagination>
-      </>
+        <TabsContent value={"villains"}>
+          <HeroGrid heroes={heroesResponse?.heroes ?? []}></HeroGrid>
+        </TabsContent>
+      </Tabs>
+      {/* Pagination */}
+      <CustomPagination
+        totalPages={heroesResponse?.pages ?? 1}
+      ></CustomPagination>
     </>
   );
 };
