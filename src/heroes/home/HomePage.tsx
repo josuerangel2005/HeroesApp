@@ -11,6 +11,7 @@ import { RoutesContext } from "@/context/RoutesContext";
 import { useSearchParams } from "react-router";
 import { useHeroSummary } from "../hooks/useHeroSummary";
 import { usePaginationHero } from "../hooks/usePaginationHero";
+import { FavoriteHeroContext } from "../context/FavoriteHeroContext";
 
 const validTabs = ["all", "favorites", "heroes", "villains"];
 
@@ -54,6 +55,8 @@ export const HomePage = () => {
 
   const { data: summary } = useHeroSummary();
 
+  const { favoriteCount, favorites } = use(FavoriteHeroContext);
+
   return (
     <>
       {/* Header */}
@@ -65,7 +68,7 @@ export const HomePage = () => {
       <CustomBreadcrumbs pathname={pathname} />
 
       {/* Stats Dashboard */}
-      <HeroStats></HeroStats>
+      <HeroStats favorites={favoriteCount}></HeroStats>
       {/* Controls */}
       {/* Tabs */}
       <Tabs value={selectedTab} className="mb-8">
@@ -75,7 +78,7 @@ export const HomePage = () => {
             value="all"
             onClick={() => handleActiveTab("all")}
           >
-            All Characters ({summary?.totalHeroes})
+            Todos ({summary?.totalHeroes})
           </TabsTrigger>
           <TabsTrigger
             value="favorites"
@@ -83,21 +86,21 @@ export const HomePage = () => {
             onClick={() => handleActiveTab("favorites")}
           >
             <Heart className="h-4 w-4" />
-            Favorites (3)
+            Favoritos ({favoriteCount})
           </TabsTrigger>
           <TabsTrigger
             value="heroes"
             className="cursor-pointer"
             onClick={() => handleActiveTab("heroes")}
           >
-            Heroes ({summary?.heroCount})
+            Héroes ({summary?.heroCount})
           </TabsTrigger>
           <TabsTrigger
             className="cursor-pointer"
             value="villains"
             onClick={() => handleActiveTab("villains")}
           >
-            Villains ({summary?.villainCount})
+            Villanos ({summary?.villainCount})
           </TabsTrigger>
         </TabsList>
 
@@ -106,7 +109,7 @@ export const HomePage = () => {
         </TabsContent>
 
         <TabsContent value={"favorites"}>
-          {/* <HeroGrid heroes={heroesResponse?.heroes ?? []}></HeroGrid> */}
+          <HeroGrid heroes={favorites ?? []}></HeroGrid>
         </TabsContent>
 
         <TabsContent value={"heroes"}>

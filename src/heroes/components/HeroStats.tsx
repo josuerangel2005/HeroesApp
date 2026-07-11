@@ -3,7 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { HeroStatCard } from "./HeroStatCard";
 import { useHeroSummary } from "../hooks/useHeroSummary";
 
-export const HeroStats = () => {
+interface HeroStatsProps {
+  favorites: number;
+}
+
+export const HeroStats = ({ favorites }: HeroStatsProps) => {
   const { data: summary } = useHeroSummary();
 
   return (
@@ -27,8 +31,11 @@ export const HeroStats = () => {
         title="Favoritos"
         icon={<Zap className="h-4 w-4 text-muted-foreground" />}
       >
-        <div className="text-2xl font-bold text-red-600">3</div>
-        <p className="text-xs text-muted-foreground">18.8% of total</p>
+        <div className="text-2xl font-bold text-red-600">{favorites}</div>
+        <p className="text-xs text-muted-foreground">
+          {((favorites * 100) / (summary?.totalHeroes ?? 1)).toFixed(1)}% of
+          total
+        </p>
       </HeroStatCard>
 
       <HeroStatCard
